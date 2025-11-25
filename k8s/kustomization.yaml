@@ -1,0 +1,56 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+metadata:
+  name: guardrails-server
+  namespace: guardrails
+
+# Common labels applied to all resources
+commonLabels:
+  app.kubernetes.io/managed-by: kustomize
+  environment: production
+
+# Namespace for all resources
+namespace: guardrails
+
+# Resources to include
+resources:
+  - namespace.yaml
+  - secret.yaml
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+
+# Images to customize (useful for CI/CD)
+images:
+  - name: guardrails-server
+    newTag: latest
+    # newName: your-registry/guardrails-server  # Uncomment to use custom registry
+
+# ConfigMap generator (alternative to configmap.yaml)
+# configMapGenerator:
+#   - name: guardrails-input-config
+#     files:
+#       - configs/input_checking/config.yml
+#       - configs/input_checking/config.co
+#   - name: guardrails-output-config
+#     files:
+#       - configs/output_checking/config.yml
+#       - configs/output_checking/config.co
+
+# Patches for different environments
+# patchesStrategicMerge:
+#   - deployment-patches.yaml
+
+# JSON patches
+# patchesJson6902:
+#   - target:
+#       version: v1
+#       kind: Deployment
+#       name: guardrails-server
+#     path: patches/deployment-replica.yaml
+
+# Replicas (can be overridden per environment)
+# replicas:
+#   - name: guardrails-server
+#     count: 2

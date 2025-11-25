@@ -1,0 +1,66 @@
+---
+# ClusterIP Service for internal communication
+apiVersion: v1
+kind: Service
+metadata:
+  name: guardrails-server
+  namespace: guardrails
+  labels:
+    app.kubernetes.io/name: guardrails
+    app.kubernetes.io/component: server
+    app.kubernetes.io/part-of: guardrails-system
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8000
+    protocol: TCP
+  selector:
+    app.kubernetes.io/name: guardrails
+    app.kubernetes.io/component: server
+
+---
+# LoadBalancer Service for external access (optional, uncomment if needed)
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: guardrails-server-external
+#   namespace: guardrails
+#   labels:
+#     app.kubernetes.io/name: guardrails
+#     app.kubernetes.io/component: server
+#     app.kubernetes.io/part-of: guardrails-system
+# spec:
+#   type: LoadBalancer
+#   ports:
+#   - name: http
+#     port: 8000
+#     targetPort: 8000
+#     protocol: TCP
+#   selector:
+#     app.kubernetes.io/name: guardrails
+#     app.kubernetes.io/component: server
+
+---
+# NodePort Service for external access (alternative to LoadBalancer)
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: guardrails-server-nodeport
+#   namespace: guardrails
+#   labels:
+#     app.kubernetes.io/name: guardrails
+#     app.kubernetes.io/component: server
+#     app.kubernetes.io/part-of: guardrails-system
+# spec:
+#   type: NodePort
+#   ports:
+#   - name: http
+#     port: 8000
+#     targetPort: 8000
+#     nodePort: 30800  # 可選，K8s 會自動分配如果不指定
+#     protocol: TCP
+#   selector:
+#     app.kubernetes.io/name: guardrails
+#     app.kubernetes.io/component: server

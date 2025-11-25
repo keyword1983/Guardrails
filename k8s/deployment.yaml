@@ -1,0 +1,123 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: guardrails-server
+  namespace: guardrails
+  labels:
+    app.kubernetes.io/name: guardrails
+    app.kubernetes.io/component: server
+    app.kubernetes.io/part-of: guardrails-system
+    app.kubernetes.io/version: "1.0.0"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: guardrails
+      app.kubernetes.io/component: server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: guardrails
+        app.kubernetes.io/component: server
+        app.kubernetes.io/part-of: guardrails-system
+        app.kubernetes.io/version: "1.0.0"
+      annotations:
+        prometheus.io/scrape: "false"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+      - name: guardrails-server
+        image: guardrails-server:latest
+        imagePullPolicy: Always
+        ports:
+        - name: http
+          containerPort: 8000
+          protocol: TCP
+        env:
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: guardrails-secrets
+              key: openai-api-key
+        - name: GUARDRAILS_CONFIG_PATH
+          value: "/app/configs"
+        - name: INPUT_CONFIG_NAME
+          value: "input_checking"
+        - name: OUTPUT_CONFIG_NAME
+          value: "output_checking"
+        - name: LOG_LEVEL
+          value: "INFO"
+        - name: PORT
+          value: "8000"
+        volumeMounts:
+        - name: input-config
+          mountPath: /app/configs/input_checking
+          readOnly: true
+        - name: output-config
+          mountPath: /app/configs/output_checking
+          readOnly: true
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+            scheme: HTTP
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 3
+          successThreshold: 1
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+            scheme: HTTP
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+          successThreshold: 1
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false  # NeMo Guardrails 可能需要寫入臨時文件
+          capabilities:
+            drop:
+            - ALL
+      volumes:
+      - name: input-config
+        configMap:
+          name: guardrails-input-config
+          items:
+          - key: config.yml
+            path: config.yml
+          - key: config.co
+            path: config.co
+      - name: output-config
+        configMap:
+          name: guardrails-output-config
+          items:
+          - key: config.yml
+            path: config.yml
+          - key: config.co
+            path: config.co
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
+      dnsPolicy: ClusterFirst
+      serviceAccountName: default
