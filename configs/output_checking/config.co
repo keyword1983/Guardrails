@@ -1,0 +1,18 @@
+# Custom Colang flows for Output Checking
+# 定義簡單的 YES/NO 回應流程
+
+define bot safe_response
+  "YES"
+
+define bot blocked_response
+  "NO"
+
+# 全新的自定義輸出檢查流程
+define flow custom output check
+  """自定義的輸出檢查流程，返回簡單的 YES/NO 回應"""
+  $allowed = execute self_check_output
+  if $allowed
+    bot safe_response
+  else
+    bot blocked_response
+  stop

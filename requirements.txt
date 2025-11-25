@@ -1,0 +1,28 @@
+# NeMo Guardrails 獨立服務器依賴
+
+# 核心 NeMo Guardrails
+nemoguardrails>=0.18.0
+
+# Web 框架和服務器
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+
+# 數據模型和驗證
+pydantic>=2.0.0
+
+# 異步支持
+asyncio-mqtt>=0.13.0
+
+# 日誌和監控
+structlog>=23.0.0
+
+# 可選：如果需要更好的性能
+# orjson>=3.9.0
+
+# 開發和測試依賴（可選）
+pytest>=7.0.0
+pytest-asyncio>=0.21.0
+httpx>=0.25.0
+
+# 環境變量管理
+python-dotenv>=1.0.0
